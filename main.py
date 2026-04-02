@@ -1,16 +1,37 @@
-# This is a sample Python script.
+import turtle
+import pandas
 
-# Press Ctrl+F5 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+screen = turtle.Screen()
+screen.title("US States Game")
+image = "blank_states_img.gif"
+screen.addshape(image)
+
+turtle.shape(image)
+turtle.penup()
+
+data = pandas.read_csv("50_states.csv")
+states = data.state.to_list()
+
+correct_guesses: list[str] = []
+
+game_is_on = True
+
+while game_is_on:
+    answer_state = screen.textinput(title=f"{len(correct_guesses)}/50 States",
+                                    prompt="What's another state's name?").title()
+
+    if answer_state in states and answer_state not in correct_guesses:
+        t = turtle.Turtle()
+        t.hideturtle()
+        t.penup()
+        correct_guesses.append(answer_state)
+        state_data = data[data.state == answer_state]
+        t.goto(state_data.x.item(), state_data.y.item())
+        t.write(state_data.state.item())
+
+    # all 50 states guessed
+    if len(correct_guesses) == 50:
+        game_is_on = False
 
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press F9 to toggle the breakpoint.
-
-
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
-
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+turtle.mainloop()
