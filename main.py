@@ -14,11 +14,19 @@ states = data.state.to_list()
 
 correct_guesses: list[str] = []
 
-game_is_on = True
-
-while game_is_on:
+while len(correct_guesses) < 50:
     answer_state = screen.textinput(title=f"{len(correct_guesses)}/50 States",
                                     prompt="What's another state's name?").title()
+
+    if answer_state == "Exit":
+        missing_states = [state for state in states if state not in correct_guesses]
+
+        data = {
+            "State": missing_states
+        }
+        df = pandas.DataFrame(data)
+        df.to_csv("states_to_learn.csv")
+        break
 
     if answer_state in states and answer_state not in correct_guesses:
         t = turtle.Turtle()
@@ -28,10 +36,3 @@ while game_is_on:
         state_data = data[data.state == answer_state]
         t.goto(state_data.x.item(), state_data.y.item())
         t.write(state_data.state.item())
-
-    # all 50 states guessed
-    if len(correct_guesses) == 50:
-        game_is_on = False
-
-
-turtle.mainloop()
